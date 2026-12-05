@@ -1,0 +1,58 @@
+{
+  "name": "TerasSore",
+  "emitLegacyScripts": true,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$ignoreUnknownInstances": true,
+      "TerasSoreLagu": { "$path": "src/shared/TerasSoreLagu.luau" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": { "$className": "StarterPlayerScripts", "$path": "src/client" },
+      "StarterCharacterScripts": { "$className": "StarterCharacterScripts", "$path": "src/character" }
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "$ignoreUnknownInstances": true,
+      "$path": { "optional": "src/gui" }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$ignoreUnknownInstances": true,
+      "Map": { "$path": { "optional": "src/workspace" } },
+      "Teras Sore": {
+        "$className": "Model",
+        "$ignoreUnknownInstances": true,
+        "Lapangan Basket": {
+          "$className": "Model",
+          "$ignoreUnknownInstances": true,
+          "BasketServer": { "$path": "src/server/BasketServer.server.luau" }
+        },
+        "Menara Skytree": {
+          "$className": "Model",
+          "$ignoreUnknownInstances": true,
+          "Pengendali Lift": { "$path": "src/server/PengendaliLift.server.luau" }
+        },
+        "Panggung Sakura": {
+          "$className": "Model",
+          "$ignoreUnknownInstances": true,
+          "Efek Vokal": { "$path": "src/shared/EfekVokal.luau" },
+          "Pengendali Panggung": { "$path": "src/server/PengendaliPanggung.server.luau" }
+        },
+        "Perahu Bebek": {
+          "$className": "Model",
+          "$ignoreUnknownInstances": true,
+          "PengendaliPerahuBebek": { "$path": "src/server/PengendaliPerahuBebek.server.luau" }
+        },
+        "Teras Biliar": {
+          "$className": "Model",
+          "$ignoreUnknownInstances": true,
+          "Fisika Biliar": { "$path": "src/shared/FisikaBiliar.luau" },
+          "Pengendali Biliar": { "$path": "src/server/PengendaliBiliar.server.luau" }
+        }
+      }
+    }
+  }
+}

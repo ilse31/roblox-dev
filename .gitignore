@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Roblox Studio lock / temp
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm.lock
+*.rbxmx.lock
+
+# Roblox Studio logs & cache
+*.log
+logs/
+
+# RGblox local state (snapshots, sourcemap, caches)
+.rgblox/
+sourcemap.json
+build/
+# selene generates this from the Roblox API dump on first run
+roblox.yml

@@ -1,0 +1,106 @@
+[
+  {
+    "class": "LocalScript",
+    "name": "BasketTerasSore",
+    "path": "src/client/BasketTerasSore.client.luau",
+    "instancePath": "StarterPlayer.StarterPlayerScripts.BasketTerasSore",
+    "bytes": 6001,
+    "lines": 128
+  },
+  {
+    "class": "LocalScript",
+    "name": "KontrolPerahuBebek",
+    "path": "src/client/KontrolPerahuBebek.client.luau",
+    "instancePath": "StarterPlayer.StarterPlayerScripts.KontrolPerahuBebek",
+    "bytes": 3874,
+    "lines": 122
+  },
+  {
+    "class": "LocalScript",
+    "name": "TerasSoreBiliar",
+    "path": "src/client/TerasSoreBiliar.client.luau",
+    "instancePath": "StarterPlayer.StarterPlayerScripts.TerasSoreBiliar",
+    "bytes": 24005,
+    "lines": 655
+  },
+  {
+    "class": "LocalScript",
+    "name": "TerasSoreKaraoke",
+    "path": "src/client/TerasSoreKaraoke.client.luau",
+    "instancePath": "StarterPlayer.StarterPlayerScripts.TerasSoreKaraoke",
+    "bytes": 6258,
+    "lines": 163
+  },
+  {
+    "class": "LocalScript",
+    "name": "TerasSoreMusik",
+    "path": "src/client/TerasSoreMusik.client.luau",
+    "instancePath": "StarterPlayer.StarterPlayerScripts.TerasSoreMusik",
+    "bytes": 3424,
+    "lines": 123
+  },
+  {
+    "class": "Script",
+    "name": "BasketServer",
+    "path": "src/server/BasketServer.server.luau",
+    "instancePath": "Workspace.Teras Sore.Lapangan Basket.BasketServer",
+    "bytes": 9365,
+    "lines": 271
+  },
+  {
+    "class": "Script",
+    "name": "Pengendali Biliar",
+    "path": "src/server/PengendaliBiliar.server.luau",
+    "instancePath": "Workspace.Teras Sore.Teras Biliar.Pengendali Biliar",
+    "bytes": 10594,
+    "lines": 312
+  },
+  {
+    "class": "Script",
+    "name": "Pengendali Lift",
+    "path": "src/server/PengendaliLift.server.luau",
+    "instancePath": "Workspace.Teras Sore.Menara Skytree.Pengendali Lift",
+    "bytes": 1363,
+    "lines": 26
+  },
+  {
+    "class": "Script",
+    "name": "Pengendali Panggung",
+    "path": "src/server/PengendaliPanggung.server.luau",
+    "instancePath": "Workspace.Teras Sore.Panggung Sakura.Pengendali Panggung",
+    "bytes": 5013,
+    "lines": 149
+  },
+  {
+    "class": "Script",
+    "name": "PengendaliPerahuBebek",
+    "path": "src/server/PengendaliPerahuBebek.server.luau",
+    "instancePath": "Workspace.Teras Sore.Perahu Bebek.PengendaliPerahuBebek",
+    "bytes": 4998,
+    "lines": 165
+  },
+  {
+    "class": "ModuleScript",
+    "name": "Efek Vokal",
+    "path": "src/shared/EfekVokal.luau",
+    "instancePath": "Workspace.Teras Sore.Panggung Sakura.Efek Vokal",
+    "bytes": 1839,
+    "lines": 53
+  },
+  {
+    "class": "ModuleScript",
+    "name": "Fisika Biliar",
+    "path": "src/shared/FisikaBiliar.luau",
+    "instancePath": "Workspace.Teras Sore.Teras Biliar.Fisika Biliar",
+    "bytes": 7450,
+    "lines": 248
+  },
+  {
+    "class": "ModuleScript",
+    "name": "TerasSoreLagu",
+    "path": "src/shared/TerasSoreLagu.luau",
+    "instancePath": "ReplicatedStorage.TerasSoreLagu",
+    "bytes": 925,
+    "lines": 34
+  }
+]
