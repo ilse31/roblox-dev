@@ -49,6 +49,14 @@
   },
   {
     "class": "Script",
+    "name": "GelarPemain",
+    "path": "src/server/GelarPemain.server.luau",
+    "instancePath": "ServerScriptService.GelarPemain",
+    "bytes": 1679,
+    "lines": 59
+  },
+  {
+    "class": "Script",
     "name": "Pengendali Biliar",
     "path": "src/server/PengendaliBiliar.server.luau",
     "instancePath": "Workspace.Teras Sore.Teras Biliar.Pengendali Biliar",

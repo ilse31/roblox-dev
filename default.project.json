@@ -18,6 +18,11 @@
       "$ignoreUnknownInstances": true,
       "$path": { "optional": "src/gui" }
     },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
+      "GelarPemain": { "$path": "src/server/GelarPemain.server.luau" }
+    },
     "Workspace": {
       "$className": "Workspace",
       "$ignoreUnknownInstances": true,
