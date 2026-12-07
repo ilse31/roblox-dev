@@ -9,10 +9,12 @@ local titles: { [number]: string } = table.freeze({
 })
 
 local function setUpPlayer(player: Player)
+	player:SetAttribute("WaktuMasuk", workspace:GetServerTimeNow())
 	local title = titles[player.UserId]
 	if not title then
 		return
 	end
+	player:SetAttribute("Gelar", title)
 
 	local function applyTitle(character: Model)
 		local head = character:WaitForChild("Head", 10)

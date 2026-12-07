@@ -6,7 +6,17 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "$ignoreUnknownInstances": true,
-      "TerasSoreLagu": { "$path": "src/shared/TerasSoreLagu.luau" }
+      "TerasSoreLagu": { "$path": "src/shared/TerasSoreLagu.luau" },
+      "LogikaInteraksi": { "$path": "src/shared/LogikaInteraksi.luau" },
+      "LogikaDoa": { "$path": "src/shared/LogikaDoa.luau" },
+      "LogikaMarshmallow": { "$path": "src/shared/LogikaMarshmallow.luau" },
+      "LogikaMancing": { "$path": "src/shared/LogikaMancing.luau" },
+      "GambarIkan": { "$path": "src/shared/GambarIkan.luau" },
+      "PelukisIkan": { "$path": "src/shared/PelukisIkan.luau" },
+      "LogikaLapak": { "$path": "src/shared/LogikaLapak.luau" },
+      "LogikaPemain": { "$path": "src/shared/LogikaPemain.luau" },
+      "LogikaTas": { "$path": "src/shared/LogikaTas.luau" },
+      "LogikaIkanDanau": { "$path": "src/shared/LogikaIkanDanau.luau" }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
@@ -21,7 +31,17 @@
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "$ignoreUnknownInstances": true,
-      "GelarPemain": { "$path": "src/server/GelarPemain.server.luau" }
+      "GelarPemain": { "$path": "src/server/GelarPemain.server.luau" },
+      "TeleportPemain": { "$path": "src/server/TeleportPemain.server.luau" },
+      "InteraksiPemain": { "$path": "src/server/InteraksiPemain.server.luau" },
+      "DoaKuil": { "$path": "src/server/DoaKuil.server.luau" },
+      "MarshmallowPerapian": { "$path": "src/server/MarshmallowPerapian.server.luau" },
+      "Mancing": { "$path": "src/server/Mancing.server.luau" },
+      "PerkakasKios": { "$path": "src/server/PerkakasKios.luau" },
+      "BarangLapak": { "$path": "src/server/BarangLapak.luau" },
+      "LapakDagang": { "$path": "src/server/LapakDagang.luau" },
+      "DataPemain": { "$path": "src/server/DataPemain.luau" },
+      "Tas": { "$path": "src/server/Tas.server.luau" }
     },
     "Workspace": {
       "$className": "Workspace",

@@ -20,9 +20,15 @@ local hullSamples = {
 	Vector3.new(-2.8,0,4.2), Vector3.new(2.8,0,4.2),
 }
 
+local MAX_SPEED = 20
 local speed = 0
+local angVel = 0
+local roll = 0
 local steer = 0
 local steerUntil = 0
+local throttleUntil = 0
+local brakeUntil = 0
+local base = home
 local lastStroke = {}
 local driver
 local emptySince
@@ -87,10 +93,11 @@ remote.OnServerEvent:Connect(function(player, action)
 	end
 	local now = os.clock()
 	if action == "ayuh" then
-		if now - (lastStroke[player] or -math.huge) >= 0.08 then
-			lastStroke[player] = now
-			speed = math.min(speed + 2.8, 22)
-		end
+		throttleUntil = now + 0.25
+		brakeUntil = 0
+	elseif action == "rem" then
+		brakeUntil = now + 0.25
+		throttleUntil = 0
 	elseif action == "turun" then
 		local weld = seat:FindFirstChild("SeatWeld")
 		humanoid.Sit = false
@@ -106,7 +113,7 @@ remote.OnServerEvent:Connect(function(player, action)
 		end
 	elseif seat == driver and (action == "kiri" or action == "kanan") then
 		steer = if action == "kiri" then 1 else -1
-		steerUntil = now + 0.19
+		steerUntil = now + 0.25
 	end
 end)
 
@@ -131,35 +138,57 @@ end
 
 assert(navigable(home), "Posisi awal perahu harus berada di air dan di luar dermaga.")
 updateSeats()
-local elapsed = 0
+local function approach(value, target, rate, dt)
+	return value + (target - value) * (1 - math.exp(-rate * dt))
+end
+
 RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
 	if not driver then
-		elapsed = 0
 		if away and emptySince and now - emptySince >= 5 then
 			boat:PivotTo(home)
+			base = home
+			angVel = 0
+			roll = 0
 			away = false
 		end
 		return
 	end
-	elapsed += dt
-	if elapsed < 1/30 then
-		return
-	end
-	dt = math.min(elapsed, 0.067)
-	elapsed = 0
+	dt = math.min(dt, 0.1)
+	local throttle = throttleUntil > now
+	local braking = brakeUntil > now
 	local turn = if steerUntil > now then steer else 0
-	if speed <= 0 and turn == 0 then
+
+	local rate = if braking then 3.2 elseif throttle then 1.1 else 0.55
+	speed = approach(speed, if throttle then MAX_SPEED else 0, rate, dt)
+	local grip = 0.45 + 0.55 * math.min(speed / 10, 1)
+	angVel = approach(angVel, turn * 1.5 * grip, if turn ~= 0 then 3.5 else 2.5, dt)
+	roll = approach(roll, angVel * 0.1 * math.min(speed / MAX_SPEED + 0.25, 1), 4, dt)
+	if speed < 0.03 then
+		speed = 0
+	end
+	if math.abs(angVel) < 0.002 then
+		angVel = 0
+	end
+	if math.abs(roll) < 0.0005 then
+		roll = 0
+	end
+	if speed == 0 and angVel == 0 and roll == 0 then
 		return
 	end
-	local current = boat:GetPivot()
-	local heading = current * CFrame.Angles(0, turn * dt * 1.5, 0)
+
+	local heading = base * CFrame.Angles(0, angVel * dt, 0)
 	local nextPose = heading + heading.LookVector * speed * dt
 	if navigable(nextPose) then
-		boat:PivotTo(nextPose)
+		base = nextPose
 		away = true
-	elseif turn ~= 0 and navigable(heading) then
-		boat:PivotTo(heading)
+	elseif navigable(heading) then
+		base = heading
+		speed = speed * math.exp(-6 * dt)
+	else
+		speed = speed * math.exp(-10 * dt)
+		angVel = 0
 	end
-	speed = math.max(0, speed - dt * 4.8)
+	local bob = math.sin(now * 2.4) * 0.05 * math.min(speed / 6, 1)
+	boat:PivotTo(base * CFrame.Angles(0, 0, roll) + Vector3.new(0, bob, 0))
 end)

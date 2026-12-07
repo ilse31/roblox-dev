@@ -26,39 +26,44 @@ local corners = Instance.new("UICorner")
 corners.CornerRadius = UDim.new(0,8)
 corners.Parent = hint
 
+-- { nama aksi, perintah server, judul tombol, posisi tombol sentuh, ditahan?, hanya pengemudi?, tombol... }
 local actions = {
-	{ "AyuhBebek", "ayuh", "Ayuh", UDim2.new(1,-112,1,-125), Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
-	{ "TurunBebek", "turun", "Turun", UDim2.new(1,-112,1,-200), Enum.KeyCode.X, Enum.KeyCode.ButtonB },
-	{ "KiriBebek", "kiri", "←", UDim2.new(1,-256,1,-125), Enum.KeyCode.A, Enum.KeyCode.Left, Enum.KeyCode.DPadLeft },
-	{ "KananBebek", "kanan", "→", UDim2.new(1,-184,1,-125), Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
+	{ "AyuhBebek", "ayuh", "Maju", UDim2.new(1,-112,1,-125), true, false, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonA },
+	{ "RemBebek", "rem", "Rem", UDim2.new(1,-112,1,-50), true, false, Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonX },
+	{ "TurunBebek", "turun", "Turun", UDim2.new(1,-112,1,-200), false, false, Enum.KeyCode.X, Enum.KeyCode.ButtonB },
+	{ "KiriBebek", "kiri", "←", UDim2.new(1,-256,1,-125), true, true, Enum.KeyCode.A, Enum.KeyCode.Left, Enum.KeyCode.DPadLeft },
+	{ "KananBebek", "kanan", "→", UDim2.new(1,-184,1,-125), true, true, Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
 }
-local steeringAction
+local held = {}
 local seatConnection
 local driverConnection
 
-local function handle(action, state, repeats)
-	if state == Enum.UserInputState.Begin then
-		remote:FireServer(action)
-		if repeats then
-			local token = {}
-			steeringAction = token
-			task.spawn(function()
-				repeat
-					task.wait(0.11)
-					if steeringAction ~= token then
-						break
-					end
-					remote:FireServer(action)
-				until false
-			end)
-			return token
-		end
+local function release(name)
+	held[name] = nil
+end
+
+local function handle(name, action, state, repeating)
+	if state ~= Enum.UserInputState.Begin then
+		return
 	end
-	return nil
+	remote:FireServer(action)
+	if repeating then
+		local token = {}
+		held[name] = token
+		task.spawn(function()
+			while held[name] == token do
+				task.wait(0.11)
+				if held[name] ~= token then
+					break
+				end
+				remote:FireServer(action)
+			end
+		end)
+	end
 end
 
 local function setControls(seat)
-	steeringAction = nil
+	table.clear(held)
 	for _, row in actions do
 		ContextActionService:UnbindAction(row[1])
 	end
@@ -71,20 +76,17 @@ local function setControls(seat)
 		return
 	end
 	local canSteer = seat:GetAttribute("Pengemudi") == true
-	hint.Text = if canSteer then "Spasi berulang · A/D atau ←/→ · X turun" else "Spasi berulang untuk mengayuh · X turun"
-	for index, row in actions do
-		if index <= 2 or canSteer then
-			local token
+	hint.Text = if canSteer then "W maju · S rem · A/D belok · X turun" else "W maju · S rem · X turun"
+	for _, row in actions do
+		if canSteer or not row[6] then
 			ContextActionService:BindActionAtPriority(row[1], function(_, state)
 				if state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
-					if token and steeringAction == token then
-						steeringAction = nil
-					end
+					release(row[1])
 				else
-					token = handle(row[2], state, index >= 3) or token
+					handle(row[1], row[2], state, row[5])
 				end
 				return Enum.ContextActionResult.Sink
-			end, true, Enum.ContextActionPriority.High.Value + 1000, table.unpack(row,5))
+			end, true, Enum.ContextActionPriority.High.Value + 1000, table.unpack(row, 7))
 			ContextActionService:SetTitle(row[1], row[3])
 			ContextActionService:SetPosition(row[1], row[4])
 		end

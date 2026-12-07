@@ -160,3 +160,26 @@ assert(#railPath >= 2 and railPath[1].kind == "rail", "tembakan ke bantalan haru
 assert(math.abs(railPath[1].to.X - Pool.halfX) < 0.01, "pantulan pertama di dinding kanan")
 assert(railPath[2].to.X < railPath[1].to.X, "setelah pantul arah X berbalik")
 print("✓ prediksi pantulan bantalan")
+
+-- ============================================================
+-- Test: efek (follow, draw, english)
+-- ============================================================
+local function headOn(spinY: number): Vector2
+	local cue = { p = Vector2.new(0, 0), v = Vector2.new(0, -6), inPlay = true, number = 0, spinY = spinY }
+	local object = { p = Vector2.new(0, -Pool.radius * 2 + 0.01), v = Vector2.zero, inPlay = true, number = 1 }
+	Pool.step({ cue, object }, 1 / 60, { pocketed = {} })
+	return cue.v
+end
+assert(headOn(1).Y < -1, "follow: bola putih tetap maju setelah tabrakan")
+assert(headOn(-1).Y > 1, "draw: bola putih mundur setelah tabrakan")
+assert(math.abs(headOn(0).Y) < 0.5, "tanpa efek: bola putih hampir berhenti")
+
+local function railKick(spinX: number): number
+	local cue = { p = Vector2.new(Pool.halfX - 0.04, 3), v = Vector2.new(6, 0), inPlay = true, number = 0, spinX = spinX }
+	Pool.step({ cue }, 1 / 60, { pocketed = {} })
+	return cue.v.Y
+end
+assert(railKick(1) < -0.5, "english kanan membelokkan bola ke satu arah")
+assert(railKick(-1) > 0.5, "english kiri membelokkan ke arah sebaliknya")
+assert(math.abs(railKick(0)) < 0.01, "tanpa english: pantulan lurus")
+print("✓ efek follow, draw, english")

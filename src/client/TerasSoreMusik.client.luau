@@ -47,16 +47,23 @@ local function button(parent: Instance, name: string, label: string): TextButton
 	return control
 end
 
-local open = button(gui, "Musik", "Musik")
+-- Tombol pembuka berada di topbar, sejajar dengan tombol bawaan Roblox di kiri
+local topbar = Instance.new("ScreenGui")
+topbar.Name = "TombolMusik"
+topbar.DisplayOrder = 2
+topbar.ResetOnSpawn = false
+topbar.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+
+local open = button(topbar, "Musik", "Musik")
 open.AnchorPoint = Vector2.new(1, 0)
-open.Position = UDim2.new(1, -12, 0, 10)
-open.Size = UDim2.fromOffset(108, 42)
+open.Position = UDim2.new(1, -12, 0, 12)
+open.Size = UDim2.fromOffset(108, 44)
 open.BackgroundColor3 = base
 
 local panel = Instance.new("Frame")
 panel.Name = "Pilihan"
 panel.AnchorPoint = Vector2.new(1, 0)
-panel.Position = UDim2.new(1, -12, 0, 60)
+panel.Position = UDim2.new(1, -12, 0, 8)
 panel.Size = UDim2.new(0.88, 0, 0, 0)
 panel.AutomaticSize = Enum.AutomaticSize.Y
 panel.BackgroundColor3 = base
@@ -121,3 +128,4 @@ end)
 
 choose(titles[1])
 gui.Parent = playerGui
+topbar.Parent = playerGui

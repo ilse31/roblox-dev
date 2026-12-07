@@ -20,6 +20,7 @@ local function publish(t)
 		t.model:SetAttribute(names[i],p and p.DisplayName or "")
 		t.model:SetAttribute("Score"..i,p and t.scores[p] or 0)
 		t.model:SetAttribute("Group"..i,p and t.groups[p] or "")
+		t.model:SetAttribute("UserId"..i,p and p.UserId or 0)
 	end
 	t.model:SetAttribute("TurnUserId",t.turn and t.turn.UserId or 0)
 	t.model:SetAttribute("Rolling",t.rolling)
@@ -27,6 +28,7 @@ local function publish(t)
 	t.model:SetAttribute("BallInHand",t.ballInHand)
 	t.model:SetAttribute("IsBreak",t.isBreak)
 	t.model:SetAttribute("Assigned",t.assigned)
+	t.model:SetAttribute("Mode",t.mode or "")
 	local label=t.surface
 	label.Text=(t.players[1] and (t.players[1].DisplayName.." "..(t.scores[t.players[1]] or 0)) or "MEJA KOSONG")
 	if t.players[2] then label.Text..="   •   "..t.players[2].DisplayName.." "..(t.scores[t.players[2]] or 0) end
@@ -75,7 +77,8 @@ local function reset(t)
 	t.firstContact=nil t.railAfterContact=false t.pocketedThisShot={}
 	t.turn=t.players[1]
 	for _,p in ipairs(t.players) do t.scores[p]=0 t.groups[p]="" end
-	t.status=#t.players==0 and "Dekati meja untuk bermain" or "Rack baru • break shot!"
+	if #t.players==0 then t.mode=nil end
+	t.status=#t.players==0 and "Dekati meja untuk bermain" or (t.mode=="versus" and #t.players<2) and "Menunggu lawan bergabung" or "Rack baru • break shot!"
 	show(t) publish(t)
 end
 
@@ -90,21 +93,31 @@ local function remove(player)
 	if #t.players==0 then reset(t) return end
 	if t.turn==player then t.turn=t.players[1] end
 	if t.ballInHandPlayer==player then t.ballInHand=true t.ballInHandPlayer=t.players[1] end
-	t.status="Meja siap untuk latihan solo"
+	t.status=t.mode=="versus" and "Menunggu lawan bergabung" or "Meja siap untuk latihan solo"
 	publish(t)
 end
 
-local function join(t,player)
+local function join(t,player,mode)
 	local p=root(player)
 	if not p or (p.Position-t.prompt.Parent.Position).Magnitude>10 then return end
 	if sessions[player]==t then return end
 	if #t.players>=2 then remote:FireClient(player,"full") return end
+	if #t.players==1 and t.mode~="versus" then remote:FireClient(player,"busy") return end
+	if #t.players==0 then
+		if mode~="versus" and mode~="practice" then return end
+		t.mode=mode
+	end
 	if sessions[player] then remove(player) end
 	sessions[player]=t
 	table.insert(t.players,player) t.scores[player]=0 t.groups[player]=""
 	t.turn=t.turn or player
-	if not t.rolling and not t.resetAt then
-		t.status=#t.players==1 and "Latihan solo • break shot!" or "Dua pemain • bergiliran memukul"
+	if #t.players==2 then
+		reset(t)
+		t.status="Dua pemain • bergiliran memukul"
+	elseif t.mode=="versus" then
+		t.status="Menunggu lawan bergabung"
+	elseif not t.rolling and not t.resetAt then
+		t.status=player.DisplayName.." memulai break"
 	end
 	publish(t)
 	remote:FireClient(player,"join",t.model.Name)
@@ -209,6 +222,14 @@ local function finite(v)
 end
 
 remote.OnServerEvent:Connect(function(player,action,...)
+	if action=="start" then
+		local name,mode=...
+		if typeof(name)~="string" or typeof(mode)~="string" then return end
+		for _,candidate in ipairs(tables) do
+			if candidate.model.Name==name then join(candidate,player,mode) end
+		end
+		return
+	end
 	local t=sessions[player]
 	if not t then return end
 	if action=="leave" then remove(player) return end
@@ -231,17 +252,22 @@ remote.OnServerEvent:Connect(function(player,action,...)
 	end
 
 	if action~="shoot" then return end
-	if t.rolling or t.resetAt or t.turn~=player or t.ballInHand then return end
-	local x,z,power=...
+	if t.rolling or t.resetAt or t.turn~=player or t.ballInHand or (t.mode=="versus" and #t.players<2) then return end
+	local x,z,power,spinX,spinY=...
 	local p=root(player)
 	if not p or (p.Position-t.felt.Position).Magnitude>20 then return end
 	if not finite(x) or not finite(z) or not finite(power) then return end
+	spinX=finite(spinX) and spinX or 0
+	spinY=finite(spinY) and spinY or 0
+	local spinLength=math.sqrt(spinX*spinX+spinY*spinY)
+	if spinLength>.85 then spinX*=.85/spinLength spinY*=.85/spinLength end
 	local dir=Vector2.new(x,z)
 	if dir.Magnitude<.1 or dir.Magnitude>1.2 or power<.15 or power>1 then return end
 	local cue=t.balls[1]
 	if not cue.inPlay then return end
 	t.firstContact=nil t.railAfterContact=false t.pocketedThisShot={} t.scratch=false t.sunk=0
 	cue.v=dir.Unit*pool.shotSpeed(power)
+	cue.spinX=spinX cue.spinY=spinY
 	t.age=0 t.accum=0 t.rolling=true t.shooter=player
 	t.status="Bola bergulir…" publish(t)
 end)
@@ -306,7 +332,12 @@ for i=1,3 do
 		t.badges[j+1]={ball:WaitForChild("Cakram Nomor Atas"),ball:WaitForChild("Cakram Nomor Bawah")}
 	end
 	tables[i]=t reset(t)
-	t.prompt.Triggered:Connect(function(player) join(t,player) end)
+	t.prompt.Triggered:Connect(function(player)
+		if sessions[player]==t then return end
+		local p=root(player)
+		if not p or (p.Position-t.prompt.Parent.Position).Magnitude>10 then return end
+		if #t.players==0 then remote:FireClient(player,"mode",t.model.Name) else join(t,player) end
+	end)
 end
 
 Players.PlayerRemoving:Connect(remove)

@@ -12,6 +12,8 @@ local diameter=Pool.radius*2
 local dragRate=.76
 local stopSpeed=.17
 local cushionRestitution=.88
+local englishKick=.22 -- seberapa besar putaran samping membelokkan bola saat kena bantalan
+local spinTransfer=.55 -- seberapa besar top/back spin mengubah laju bola putih setelah tabrakan
 
 function Pool.shotSpeed(power)
 	return 7+math.clamp(power,.15,1)*29
@@ -127,16 +129,22 @@ function Pool.step(balls,dt,shotInfo)
 				local x,z=nextPosition.X,nextPosition.Y
 				local vx,vz=b.v.X,b.v.Y
 				local hitRail=false
+				local english=b.spinX or 0
 				if math.abs(x)>Pool.halfX then
-					x=math.sign(x)*(Pool.halfX-(math.abs(x)-Pool.halfX)*cushionRestitution)
+					local side=math.sign(x)
+					x=side*(Pool.halfX-(math.abs(x)-Pool.halfX)*cushionRestitution)
+					if english~=0 then vz-=side*english*math.abs(vx)*englishKick end
 					vx=-vx*cushionRestitution
 					hitRail=true
 				end
 				if math.abs(z)>Pool.halfZ then
-					z=math.sign(z)*(Pool.halfZ-(math.abs(z)-Pool.halfZ)*cushionRestitution)
+					local side=math.sign(z)
+					z=side*(Pool.halfZ-(math.abs(z)-Pool.halfZ)*cushionRestitution)
+					if english~=0 then vx+=side*english*math.abs(vz)*englishKick end
 					vz=-vz*cushionRestitution
 					hitRail=true
 				end
+				if hitRail and english~=0 then b.spinX=english*.55 end
 				if hitRail and shotInfo.firstContact~=nil then shotInfo.railAfterContact=true end
 				local position=Vector2.new(x,z)
 				local travel=position-b.p
@@ -167,6 +175,12 @@ function Pool.step(balls,dt,shotInfo)
 						if impact>0 then
 							local push=n*(impact*.971)
 							a.v-=push b.v+=push
+							local cueBall=a.number==0 and a or b.number==0 and b or nil
+							if cueBall and (cueBall.spinY or 0)~=0 then
+								local forward=cueBall==a and n or -n
+								cueBall.v+=forward*(impact*cueBall.spinY*spinTransfer)
+								cueBall.spinY=0
+							end
 						end
 						if shotInfo.firstContact==nil then
 							if a.number==0 and b.number~=0 then shotInfo.firstContact=b.number
